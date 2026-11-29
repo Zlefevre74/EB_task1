@@ -29,6 +29,7 @@ class RoleService:
         return to_page(await self.repo.get_with_pagination(params),params)
 
     async def update(self, role_id: UUID, payload: RoleUpdate) ->  Role:
+        await self.repo.lock(RoleModel, role_id)
         role = await self._get_or_raise(role_id)
         apply_update(role, payload)
         await self._apply_permissions(role, payload.permissions)

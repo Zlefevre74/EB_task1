@@ -30,6 +30,7 @@ class UserService:
         return to_page(await self.repo.get_with_pagination(params), params)
 
     async def update(self, user_id: UUID, payload: UserUpdate) -> User:
+        await self.repo.lock(UserModel, user_id)
         user = await self._get_or_raise(user_id)
         apply_update(user, payload)
         self._apply_orders(user, payload.orders)

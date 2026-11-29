@@ -29,6 +29,7 @@ class AccountService:
         return to_dto(await self._get_or_raise(account_id))
 
     async def update(self, account_id: UUID, payload: AccountUpdate)-> Account:
+        await self.repo.lock(AccountModel, account_id)
         account = await self._get_or_raise(account_id)
         apply_update(account, payload)
         if payload.billing_profile is not None:
