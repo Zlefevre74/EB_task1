@@ -38,7 +38,7 @@ class AccountService:
         await self.repo.save(account)
         return to_dto(await self._get_or_raise(account_id))
 
-async def delete(self, account_id: UUID) -> None:
+    async def delete(self, account_id: UUID) -> None:
         account = await self._get_or_raise(account_id)
         account.is_deleted = True
         if account.billing_profile is not None:

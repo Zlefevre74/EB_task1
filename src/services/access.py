@@ -38,6 +38,7 @@ class RoleService:
     async def delete(self, role_id: UUID) -> None:
         role = await self._get_or_raise(role_id)
         role.is_deleted = True
+        role.permissions.clear()
         await self.repo.save(role)
 
     async def _apply_permissions(
