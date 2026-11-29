@@ -3,7 +3,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy import Select, tuple_
 from sqlalchemy.ext.asyncio import AsyncSession
 from exceptions.conflict import Conflict
-from models.users import Base
+from models.base import Base
 from schemas.pagination import PaginationParams
 
 

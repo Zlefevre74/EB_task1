@@ -1,4 +1,4 @@
-from models.accounts import AccountModel, BillingProfileModel
+from models import AccountModel, BillingProfileModel
 from schemas.accounts import (Account, AccountCreate, AccountUpdate, BillingProfile, BillingProfileCreate)
 from schemas.pagination import PaginationParams, Page
 

@@ -1,5 +1,3 @@
-import enum
-
 from datetime import datetime
 from decimal import Decimal
 from uuid import UUID, uuid4
@@ -7,11 +5,8 @@ from uuid import UUID, uuid4
 import sqlalchemy as sa
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from .users import Base
+from .base import Base, _values
 from enums.billing import BillingPeriod, SubscriptionType
-
-def _values(e: type[enum.Enum]) -> list[str]:
-    return [m.value for m in e]
 
 class OrderModel(Base):
     __tablename__ = 'orders'
