@@ -20,7 +20,7 @@ class UserService:
         return user
 
     async def create(self, payload: UserCreate) -> User:
-        saved = await self.repo.save(to_orm(payload))
+        saved = await self.repo.create(to_orm(payload))
         return to_dto(await self._get_or_raise(saved.id))
 
     async def get(self, user_id: UUID) -> User:

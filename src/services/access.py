@@ -19,7 +19,7 @@ class RoleService:
         return role
 
     async def create(self, payload: RoleCreate) -> Role:
-        saved = await self.repo.save(to_orm(payload))
+        saved = await self.repo.create(to_orm(payload))
         return to_dto(await self._get_or_raise(saved.id))
 
     async def get(self, role_id: UUID) -> Role:

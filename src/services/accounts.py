@@ -22,7 +22,7 @@ class AccountService:
         return to_page(await self.repo.get_with_pagination(params), params)
 
     async def create(self, payload: AccountCreate) -> Account:
-        saved = await self.repo.save(to_orm(payload))
+        saved = await self.repo.create(to_orm(payload))
         return to_dto(await self._get_or_raise(saved.id))
 
     async def get(self, account_id: UUID) -> Account:

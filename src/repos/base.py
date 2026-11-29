@@ -1,8 +1,5 @@
-from sqlalchemy.exc import IntegrityError
-
 from sqlalchemy import Select, tuple_
 from sqlalchemy.ext.asyncio import AsyncSession
-from exceptions.conflict import Conflict
 from models.base import Base
 from schemas.pagination import PaginationParams
 
@@ -10,13 +7,12 @@ from schemas.pagination import PaginationParams
 class BaseRepo:
     def __init__(self, session: AsyncSession):
         self.session = session
+    async def create[T: Base](self, entity: T) -> T:
+        return await self.save(entity)
+
     async def save[T: Base](self, entity: T) -> T:
-        try:
-            self.session.add(entity)
-            await self.session.flush()
-        except IntegrityError as exc:
-            await self.session.rollback()
-            raise Conflict(f'{type(entity).__name__} is not unique.') from exc
+        self.session.add(entity)
+        await self.session.flush()
         return entity
 
     async def paginate[T](self, stmt: Select, params: PaginationParams) -> list[T]:
