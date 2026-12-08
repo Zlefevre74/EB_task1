@@ -1,10 +1,10 @@
 from uuid import UUID
 
 from exceptions import NotFound
-from mappers.access import to_orm, to_dto, to_page, apply_update, permission_to_orm
+from mappers.access import to_orm, to_dto, to_page, apply_update
 from models import RoleModel
 from repos.access import RoleRepo
-from schemas.access import RoleCreate, Role, RoleUpdate, PermissionCreate, PermissionLink
+from schemas.access import RoleCreate, Role, RoleUpdate
 from schemas.pagination import PaginationParams, Page
 
 
@@ -31,8 +31,7 @@ class RoleService:
     async def update(self, role_id: UUID, payload: RoleUpdate) ->  Role:
         await self.repo.lock(RoleModel, role_id)
         role = await self._get_or_raise(role_id)
-        apply_update(role, payload)
-        await self._apply_permissions(role, payload.permissions)
+        role = apply_update(role, payload)
         await self.repo.save(role)
         return to_dto(await self._get_or_raise(role_id))
 
@@ -41,16 +40,3 @@ class RoleService:
         role.is_deleted = True
         role.permissions.clear()
         await self.repo.save(role)
-
-    async def _apply_permissions(
-            self, role: RoleModel, items: list[PermissionCreate | PermissionLink]) -> None:
-        link_ids = [i.id for i in items if isinstance(i, PermissionLink)]
-        found = {p.id: p for p in await self.repo.get_permissions(link_ids)} if link_ids else {}
-        for item in items:
-            if isinstance(item, PermissionLink):
-                permission = found.get(item.id)
-                if permission is None:
-                    raise NotFound(f'Permission with id {item.id} is not found')
-                role.permissions.append(permission)
-            else:
-                role.permissions.append(permission_to_orm(item))

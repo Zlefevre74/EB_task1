@@ -37,6 +37,6 @@ def to_page(rows: list[RoleModel], params: PaginationParams) -> Page[Role]:
         )
 
 def apply_update(model: RoleModel, dto: RoleUpdate) -> RoleModel:
-    for field, value in dto.model_dump(exclude_unset=True, exclude={'permissions'}).items():
+    for field, value in dto.model_dump(exclude_unset=True).items():
         setattr(model, field, value)
     return model

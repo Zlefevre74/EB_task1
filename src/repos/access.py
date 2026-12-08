@@ -2,7 +2,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
-from models import RoleModel, PermissionModel
+from models import RoleModel
 from repos.base import BaseRepo
 from schemas.pagination import PaginationParams
 
@@ -25,11 +25,3 @@ class RoleRepo(BaseRepo):
             .options(selectinload(RoleModel.permissions))
         )
         return await self.paginate(stmt, params)
-
-    async def get_permissions(self, ids: list[UUID]) -> list[PermissionModel]:
-        stmt = select(PermissionModel).where(
-            PermissionModel.id.in_(ids),
-            PermissionModel.is_deleted.is_(False),
-        )
-        res = await self.session.execute(stmt)
-        return list(res.scalars().all())

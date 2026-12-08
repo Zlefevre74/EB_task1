@@ -1,5 +1,6 @@
 import sqlalchemy as sa
 from sqlalchemy.orm import DeclarativeMeta, Mapped, declarative_base, mapped_column
+from uuid import UUID, uuid4
 import enum
 from datetime import datetime
 
@@ -10,6 +11,7 @@ metadata = sa.MetaData()
 
 class BaseServiceModel:
     """Базовый класс для таблиц сервиса."""
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
 
     created_at: Mapped[datetime] = mapped_column(
         sa.DateTime(timezone=True),

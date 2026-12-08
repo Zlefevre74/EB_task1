@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from exceptions import NotFound
+from exceptions import AlreadyExistsError, NotFound
 from mappers.accounts import to_orm, to_dto, to_page, profile_to_orm, apply_update
 from models import AccountModel
 from repos.accounts import AccountRepo
@@ -23,6 +23,8 @@ class AccountService:
 
     async def create(self, payload: AccountCreate) -> Account:
         saved = await self.repo.create(to_orm(payload))
+        if saved is None:
+            raise AlreadyExistsError(f'Account with id {payload.account_number} already exists.')
         return to_dto(await self._get_or_raise(saved.id))
 
     async def get(self, account_id: UUID) -> Account:
@@ -31,7 +33,7 @@ class AccountService:
     async def update(self, account_id: UUID, payload: AccountUpdate)-> Account:
         await self.repo.lock(AccountModel, account_id)
         account = await self._get_or_raise(account_id)
-        apply_update(account, payload)
+        account = apply_update(account, payload)
         if payload.billing_profile is not None:
             if account.billing_profile is not None:
                 account.billing_profile.is_deleted = True

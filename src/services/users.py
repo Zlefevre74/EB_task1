@@ -32,7 +32,7 @@ class UserService:
     async def update(self, user_id: UUID, payload: UserUpdate) -> User:
         await self.repo.lock(UserModel, user_id)
         user = await self._get_or_raise(user_id)
-        apply_update(user, payload)
+        user = apply_update(user, payload)
         self._apply_orders(user, payload.orders)
         saved = await self.repo.save(user)
         return to_dto(await self._get_or_raise(user_id))

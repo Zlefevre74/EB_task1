@@ -4,7 +4,6 @@ from sqlalchemy.orm import selectinload
 from sqlalchemy import select
 from models import AccountModel
 from repos.base import BaseRepo
-from exceptions.conflict import Conflict
 from schemas.pagination import PaginationParams
 
 
@@ -19,7 +18,7 @@ class AccountRepo(BaseRepo):
         res = await self.session.execute(stmt)
         return res.scalar_one_or_none()
 
-    async def create(self, account: AccountModel) -> AccountModel:
+    async def create(self, account: AccountModel) -> AccountModel | None:
         profile = account.billing_profile
         account.billing_profile = None
         stmt = (
@@ -35,7 +34,8 @@ class AccountRepo(BaseRepo):
         )
         new_id = (await self.session.execute(stmt)).scalar_one_or_none()
         if new_id is None:
-            raise Conflict(f'Account with number {account.account_number} already exists')
+            return None
+
         saved = await self.session.get(AccountModel, new_id)
         saved.billing_profile = profile
         await self.session.flush()

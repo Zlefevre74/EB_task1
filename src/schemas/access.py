@@ -15,9 +15,6 @@ class PermissionBase(BaseModel):
 class PermissionCreate(PermissionBase):
     pass
 
-class PermissionLink(BaseModel):
-    id: UUID
-
 class Permission(PermissionBase):
     id: UUID
     model_config = ConfigDict(from_attributes=True)
@@ -40,4 +37,3 @@ class RoleUpdate(BaseModel):
     name: str | None = None
     description: str | None = None
     priority: int | None = None
-    permissions: List[PermissionCreate | PermissionLink] = []

@@ -1,4 +1,4 @@
 from exceptions.base import AppError
 
-class Conflict(AppError):
+class AlreadyExistsError(AppError):
     status_code: int = 409
