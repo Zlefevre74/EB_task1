@@ -5,6 +5,7 @@ from exceptions.handlers import register_exception_handlers
 from api import register_routers
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from gateways.retry import RetryBudget
 
 import httpx
 from config import settings
@@ -40,5 +41,6 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             keepalive_expiry=30.0,
         ),
     )
+    app.state.retry_budget = RetryBudget()
     yield
     await app.state.invoice_client.aclose()
