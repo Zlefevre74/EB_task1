@@ -4,6 +4,7 @@ from uuid import UUID
 import httpx
 
 from schemas.invoices import Invoice
+from gateways.retry import with_retry
 
 class HttpInvoiceGateway:
     def __init__(self, client: httpx.AsyncClient) -> None:
@@ -22,7 +23,7 @@ class HttpInvoiceGateway:
         return Invoice.model_validate(response.json())
 
     async def get(self, invoice_id: UUID) -> Invoice | None:
-        response = await self.client.get(f'/invoices/{invoice_id}')
+        response = await with_retry(lambda: self.client.get(f'/invoices/{invoice_id}'))
         if response.status_code == httpx.codes.NOT_FOUND:
             return None
         response.raise_for_status()
