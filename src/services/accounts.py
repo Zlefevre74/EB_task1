@@ -6,11 +6,14 @@ from models import AccountModel
 from repos.accounts import AccountRepo
 from schemas.accounts import AccountCreate, Account, AccountUpdate
 from schemas.pagination import PaginationParams, Page
+from config import settings
+from gateways.base import InvoiceGateway
 
 
 class AccountService:
-    def __init__(self, repo: AccountRepo) -> None:
+    def __init__(self, repo: AccountRepo, gateway: InvoiceGateway) -> None:
         self.repo = repo
+        self.gateway = gateway
 
     async def _get_or_raise(self, account_id: UUID) -> AccountModel:
         account = await self.repo.get(account_id)
@@ -22,13 +25,26 @@ class AccountService:
         return to_page(await self.repo.get_with_pagination(params), params)
 
     async def create(self, payload: AccountCreate) -> Account:
-        saved = await self.repo.create(to_orm(payload))
+        account = to_orm(payload)
+        invoice = None
+        if account.billing_profile is not None:
+            invoice = await self.gateway.issue(
+                account_id=account.id,
+                amount=settings.invoice_amount,
+                currency=account.billing_profile.currency,
+            )
+            account.invoice_id = invoice.id
+        saved = await self.repo.create(account)
         if saved is None:
-            raise AlreadyExistsError(f'Account with id {payload.account_number} already exists.')
-        return to_dto(await self._get_or_raise(saved.id))
+            raise AlreadyExistsError(f'Account with number {payload.account_number} already exists')
+        return to_dto(await self._get_or_raise(saved.id), invoice)
 
     async def get(self, account_id: UUID) -> Account:
-        return to_dto(await self._get_or_raise(account_id))
+        account = await self._get_or_raise(account_id)
+        invoice = None
+        if account.invoice_id is not None:
+            invoice = await self.gateway.get(account.invoice_id)
+        return to_dto(account, invoice)
 
     async def update(self, account_id: UUID, payload: AccountUpdate)-> Account:
         await self.repo.lock(AccountModel, account_id)

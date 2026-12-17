@@ -4,6 +4,7 @@ from uuid import UUID
 from pydantic import BaseModel, EmailStr, ConfigDict
 
 from enums.billing import PaymentMethod
+from schemas.invoices import Invoice
 
 
 class BillingProfileBase(BaseModel):
@@ -27,6 +28,7 @@ class Account(AccountBase):
     id: UUID
     created_at: datetime
     billing_profile: BillingProfile | None = None
+    invoice: Invoice | None = None
     model_config = ConfigDict(from_attributes=True)
 
 class AccountCreate(AccountBase):

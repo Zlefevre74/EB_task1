@@ -1,10 +1,11 @@
-from uuid import UUID, uuid4
+from uuid import UUID
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import selectinload
 from sqlalchemy import select
 from models import AccountModel
 from repos.base import BaseRepo
 from schemas.pagination import PaginationParams
+
 
 
 class AccountRepo(BaseRepo):
@@ -24,10 +25,11 @@ class AccountRepo(BaseRepo):
         stmt = (
             pg_insert(AccountModel)
             .values(
-                id=uuid4(),
+                id=account.id,
                 title=account.title,
                 account_number=account.account_number,
                 opened_on=account.opened_on,
+                invoice_id=account.invoice_id,
             )
             .on_conflict_do_nothing(index_elements=['account_number'])
             .returning(AccountModel.id)
