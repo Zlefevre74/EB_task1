@@ -1,6 +1,8 @@
 from models import AccountModel, BillingProfileModel
 from schemas.accounts import (Account, AccountCreate, AccountUpdate, BillingProfile, BillingProfileCreate)
 from schemas.pagination import PaginationParams, Page
+from uuid import uuid4
+from schemas.invoices import Invoice
 
 def profile_to_orm(dto: BillingProfileCreate) -> BillingProfileModel:
     return BillingProfileModel(
@@ -18,6 +20,7 @@ def profile_to_dto(profile: BillingProfileModel) -> BillingProfile:
     )
 def to_orm(dto: AccountCreate) -> AccountModel:
     account = AccountModel(
+        id=uuid4(),
         title=dto.title,
         account_number=dto.account_number,
         opened_on=dto.opened_on,
@@ -27,7 +30,7 @@ def to_orm(dto: AccountCreate) -> AccountModel:
     return account
 
 
-def to_dto(model: AccountModel) -> Account:
+def to_dto(model: AccountModel, invoice: Invoice | None = None) -> Account:
     return Account(
         id=model.id,
         title=model.title,
@@ -37,6 +40,7 @@ def to_dto(model: AccountModel) -> Account:
         billing_profile=(profile_to_dto(model.billing_profile) if
         model.billing_profile else None
         ),
+        invoice=invoice,
     )
 
 def to_page(rows: list[AccountModel], params: PaginationParams) -> Page[Account]:
